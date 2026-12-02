@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>落袋</title>
+<style>
+:root{
+  --ink:rgba(0,0,0,.87); --ink2:rgba(0,0,0,.62); --ink3:rgba(0,0,0,.46);
+  --glass:rgba(255,255,255,.58); --glass-strong:rgba(255,255,255,.78);
+  --hair:rgba(0,0,0,.08); --hair2:rgba(255,255,255,.65);
+  --blue:#007aff; --green:#34c759; --orange:#ff9500; --red:#ff3b30;
+  --shadow:0 10px 30px rgba(0,0,0,.07), 0 2px 8px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  color:var(--ink);
+  font:14px/1.5 -apple-system,"SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+  background:#eef1f6}
+/* macOS 浅色壁纸感：柔和光斑打底，卡片浮在上面才有玻璃味 */
+body::before{content:"";position:fixed;inset:0;z-index:-1;
+  background:
+   radial-gradient(60% 45% at 18% 0%,rgba(120,180,255,.55),transparent 65%),
+   radial-gradient(50% 40% at 85% 8%,rgba(255,190,220,.45),transparent 62%),
+   radial-gradient(55% 45% at 70% 90%,rgba(150,230,220,.40),transparent 65%),
+   radial-gradient(45% 40% at 10% 85%,rgba(190,180,255,.35),transparent 60%),
+   linear-gradient(180deg,#f5f7fb,#e8ecf4)}
+.wrap{max-width:880px;margin:0 auto;padding:30px 22px 64px;position:relative}
+header{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.logo{width:34px;height:34px;border-radius:9px;flex:none;
+  background:linear-gradient(135deg,#5eb0ff,#31d0aa);box-shadow:0 4px 10px rgba(0,122,255,.28);
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;font-weight:700}
+h1{font-size:19px;font-weight:700;letter-spacing:.5px}
+.sub{color:var(--ink3);font-size:12px}
+.head-tools{margin-left:auto}
+.icbtn{background:var(--glass-strong);border:1px solid var(--hair);color:var(--ink2);
+  border-radius:9px;padding:6px 14px;font-size:13px;cursor:pointer;
+  backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);
+  box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.icbtn:hover{color:var(--ink)}
+.card{background:var(--glass);border:1px solid var(--hair2);border-radius:18px;
+  box-shadow:var(--shadow);
+  backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%)}
+.paste{padding:16px 18px 12px;transition:box-shadow .25s,border-color .25s}
+.paste:focus-within{border-color:rgba(0,122,255,.45);
+  box-shadow:0 0 0 5px rgba(0,122,255,.12),var(--shadow)}
+.paste textarea{width:100%;background:transparent;border:none;outline:none;resize:none;
+  color:var(--ink);font:15px/1.6 inherit;min-height:60px}
+.paste textarea::placeholder{color:var(--ink3)}
+.pbar{display:flex;align-items:center;gap:10px;margin-top:8px}
+.pbar .tip{color:var(--ink3);font-size:11.5px}
+.go{margin-left:auto;background:var(--blue);border:none;color:#fff;font-weight:600;
+  font-size:14px;border-radius:10px;padding:8px 24px;cursor:pointer;
+  box-shadow:0 4px 12px rgba(0,122,255,.30);transition:filter .15s,transform .05s}
+.go:hover{filter:brightness(1.07)}.go:active{transform:scale(.97)}
+.settings{display:none;margin-top:14px;padding:6px 18px 14px}
+.settings.on{display:block}
+.srow{display:flex;align-items:center;gap:10px;margin:12px 0 0;font-size:13px}
+.srow label{width:64px;color:var(--ink2);flex:none}
+.srow input,.srow select{background:rgba(255,255,255,.72);border:1px solid var(--hair);
+  color:var(--ink);border-radius:9px;padding:6px 10px;font:13px inherit;outline:none;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.04)}
+.srow select{cursor:pointer}
+.srow .grow{flex:1;min-width:0}
+/* macOS 分段控件：灰槽 + 选中浮白 */
+.seg{display:inline-flex;background:rgba(120,128,140,.14);border-radius:9px;padding:2px;gap:2px;
+  flex-wrap:wrap}
+.seg button{background:transparent;border:none;color:var(--ink2);
+  border-radius:8px;padding:5px 14px;cursor:pointer;font-size:13px;transition:all .15s}
+.seg button.on{background:#fff;color:var(--ink);font-weight:600;
+  box-shadow:0 1px 5px rgba(0,0,0,.13)}
+.ck{display:flex;align-items:center;gap:7px;color:var(--ink2);font-size:13px;cursor:pointer}
+.sfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+#sSave{background:var(--blue);color:#fff;border:none;border-radius:9px;
+  padding:6px 18px;font-size:13px;font-weight:600;cursor:pointer}
+.statbar{display:flex;gap:16px;align-items:center;margin-top:22px;font-size:12.5px;color:var(--ink2)}
+.statbar .live{color:var(--blue);font-weight:600}
+#stClear{margin-left:auto;cursor:pointer;color:var(--ink3)}
+#stClear:hover{color:var(--blue)}
+.list{margin-top:12px;display:flex;flex-direction:column;gap:12px}
+.job{padding:15px 18px}
+.jtop{display:flex;align-items:center;gap:10px}
+.jtitle{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{flex:none;font-size:11px;font-weight:600;border-radius:20px;padding:2.5px 11px;
+  color:var(--ink2);background:rgba(120,128,140,.16)}
+.chip.downloading,.chip.starting{color:var(--blue);background:rgba(0,122,255,.12)}
+.chip.merging{color:var(--orange);background:rgba(255,149,0,.14)}
+.chip.done{color:var(--green);background:rgba(52,199,89,.14)}
+.chip.error,.chip.interrupted{color:var(--red);background:rgba(255,59,48,.12)}
+.line{flex:none;font-size:11px;color:var(--ink3)}
+.jmeta{margin-left:auto;flex:none;display:flex;gap:4px;align-items:center}
+.act{background:none;border:none;color:var(--ink3);font-size:12.5px;cursor:pointer;
+  padding:3px 8px;border-radius:7px}
+.act:hover{color:var(--blue);background:rgba(0,122,255,.08)}
+.jsub{margin-top:5px;color:var(--ink2);font-size:12px;display:flex;gap:14px;flex-wrap:wrap}
+.track{margin-top:10px;height:5px;background:rgba(120,128,140,.18);border-radius:3px;overflow:hidden}
+.fill{height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,var(--blue),#2f9bff);
+  transition:width .5s cubic-bezier(.4,0,.2,1)}
+.fill.indet{width:40%!important;background:linear-gradient(90deg,transparent,rgba(0,122,255,.55),transparent);
+  animation:sweep 1.3s infinite}
+@keyframes sweep{0%{transform:translateX(-100%)}100%{transform:translateX(350%)}}
+.errline{margin-top:8px;color:var(--red);font-size:12px;word-break:break-all}
+.joblog{margin-top:8px;padding:8px 10px;background:rgba(120,128,140,.10);border:1px solid var(--hair);
+  border-radius:9px;color:var(--ink2);font:11px/1.6 ui-monospace,Menlo,monospace;
+  max-height:180px;overflow:auto;white-space:pre-wrap;word-break:break-all}
+.empty{color:var(--ink3);text-align:center;padding:70px 0;font-size:13.5px}
+.empty .big{font-size:46px;opacity:.35;margin-bottom:12px;font-weight:300;color:var(--blue)}
+.foot{position:fixed;left:0;right:0;bottom:0;padding:9px 22px;font-size:11.5px;color:var(--ink3);
+  background:linear-gradient(transparent,rgba(238,241,246,.92) 55%);display:flex;gap:16px;pointer-events:none}
+.foot span{pointer-events:auto;cursor:pointer}
+.foot span:hover{color:var(--blue)}
+#toast{position:fixed;top:20px;left:50%;transform:translate(-50%,-80px);
+  background:var(--glass-strong);border:1px solid var(--hair2);color:var(--ink);border-radius:12px;
+  padding:9px 20px;font-size:13px;transition:transform .35s cubic-bezier(.3,1.4,.6,1);
+  box-shadow:0 12px 32px rgba(0,0,0,.14);backdrop-filter:blur(24px) saturate(180%);
+  -webkit-backdrop-filter:blur(24px) saturate(180%);z-index:9}
+#toast.show{transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">↓</div>
+    <div><h1>落袋</h1><div class="sub">粘贴即下 · 智能线路 · 失败自动排障</div></div>
+    <div class="head-tools"><button class="icbtn" id="setBtn">选项</button></div>
+  </header>
+
+  <div class="card paste">
+    <textarea id="urlbox" rows="2" spellcheck="false"
+      placeholder="粘贴 YouTube / B站 / 抖音 / 微博 / 播客… 链接（一行一条，歌单整包也行，粘贴即开始）"></textarea>
+    <div class="pbar">
+      <span class="tip" id="urlTip">⌘ 回车提交 · 粘贴后自动开始</span>
+      <button class="go" id="goBtn">落袋</button>
+    </div>
+  </div>
+
+  <div class="card settings" id="setPanel">
+    <div class="srow"><label>画质</label><div class="seg" id="qseg">
+      <button data-q="best">源画质</button><button data-q="1080">1080p</button>
+      <button data-q="720">720p</button><button data-q="480">480p</button>
+      <button data-q="audio">仅声音</button></div></div>
+    <div class="srow"><label>线路</label><div class="seg" id="pseg">
+      <button data-p="auto">自动分国内外</button><button data-p="always">全程走代理</button>
+      <button data-p="never">全部直连</button></div></div>
+    <div class="srow"><label>加速</label>
+      <select id="sPar"><option>1</option><option>2</option><option>3</option><option>4</option></select>
+      <span class="sub">个任务并行</span>
+      <select id="sConns"><option>1</option><option>4</option><option>8</option><option>16</option></select>
+      <span class="sub">线/文件（极速=4×16）</span></div>
+    <div class="srow"><label>代理</label><input class="grow" id="sProxy" placeholder="留空直连，或填 socks5h://127.0.0.1:7890"></div>
+    <div class="srow"><label>目录</label><input class="grow" id="sOut">
+      <button class="icbtn" id="pickBtn">浏览…</button></div>
+    <div class="srow"><label></label>
+      <label class="ck"><input type="checkbox" id="sSubs">顺手抓取字幕（中/英，srt）</label>
+      <span class="sub" id="sCookie"></span></div>
+    <div class="srow"><label>引擎</label><span class="sub" id="yVer">yt-dlp —</span>
+      <button class="icbtn" id="ytUpBtn">检查更新</button>
+      <span class="sub" id="ytUpMsg"></span></div>
+    <div class="sfoot"><button id="sSave">保存设置</button></div>
+  </div>
+
+  <div class="statbar">
+    <span id="stActive"></span><span id="stSpeed"></span>
+    <span id="stClear">清空已完成</span>
+  </div>
+  <div class="list" id="list"></div>
+</div>
+<div class="foot"><span id="expCookies">▸ 登录报错？点此复制 cookies 导出命令</span>
+<span id="expHelp">▸ 国内站自动直连，海外站自动走代理</span></div>
+<div id="toast"></div>
+<script>
+let SET={};
+const TOKEN="__LUODAI_TOKEN__";  // 服务端下发时注入，配合 /api/* 的 X-Luodai-Token 鉴权
+const $=id=>document.getElementById(id), box=$('urlbox');
+box.focus();
+const fmtSpeed=b=>b==null?'':b>1048576?(b/1048576).toFixed(1)+' MB/s':b>1024?(b/1024).toFixed(0)+' KB/s':b.toFixed(0)+' B/s';
+const fmtSize=b=>b==null?'':b>1073741824?(b/1073741824).toFixed(2)+' GB':b>1048576?(b/1048576).toFixed(1)+' MB':(b/1024).toFixed(0)+' KB';
+const fmtEta=s=>s==null?'':s>3600?(s/3600).toFixed(1)+' 小时':Math.floor(s/60)+'分'+String(s%60).padStart(2,'0')+'秒';
+const ZH={queued:'排队中',starting:'启动中',downloading:'下载中',merging:'合并中',
+done:'已完成',error:'失败',cancelled:'已取消',interrupted:'已中断'};
+function toast(t){$('toast').textContent=t;$('toast').classList.add('show');
+clearTimeout(toast._h);toast._h=setTimeout(()=>$('toast').classList.remove('show'),2400);}
+async function post(u,b){await fetch(u,{method:'POST',headers:{'Content-Type':'application/json','X-Luodai-Token':TOKEN},body:JSON.stringify(b||{})});poll();}
+async function submit(){const v=box.value.trim();if(!v)return;
+await post('/api/add',{url:v});box.value='';$('urlTip').textContent='⌘ 回车提交 · 粘贴后自动开始';toast('已入队');}
+$('goBtn').onclick=submit;
+box.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();submit();}});
+box.addEventListener('paste',()=>setTimeout(()=>{if(/https?:\/\//.test(box.value))submit();},350));
+box.addEventListener('input',()=>{const m=box.value.match(/https?:\/\/\S+/g);
+$('urlTip').textContent=m?`检测到 ${m.length} 条 · 自动开始中…`:'⌘ 回车提交 · 粘贴后自动开始';});
+
+function mkJob(j){const el=document.createElement('div');el.className='card job';el.dataset.id=j.id;
+const top=document.createElement('div');top.className='jtop';
+const chip=document.createElement('span');chip.className='chip';
+const tt=document.createElement('span');tt.className='jtitle';
+const ln=document.createElement('span');ln.className='line';
+const meta=document.createElement('div');meta.className='jmeta';
+top.append(chip,tt,ln,meta);
+const sub=document.createElement('div');sub.className='jsub';
+const tr=document.createElement('div');tr.className='track';
+const fl=document.createElement('div');fl.className='fill';tr.append(fl);
+const er=document.createElement('div');er.className='errline';er.style.display='none';
+const lg=document.createElement('div');lg.className='joblog';lg.style.display='none';
+el.append(top,sub,tr,er,lg);el._={chip,tt,ln,meta,sub,fl,er,lg};return el;}
+function btn(l,f){const b=document.createElement('button');b.className='act';b.textContent=l;b.onclick=f;return b;}
+async function toggleLog(j,el){const lg=el._.lg;
+if(el._logOpen){el._logOpen=false;lg.style.display='none';return;}
+el._logOpen=true;lg.style.display='block';lg.textContent='日志加载中…';
+try{const r=await fetch('/api/log?id='+encodeURIComponent(j.id),{headers:{'X-Luodai-Token':TOKEN}});
+const d=await r.json();lg.textContent=(d.log&&d.log.length)?d.log.join('\n'):'（暂无日志行）';}
+catch(e){lg.textContent='日志加载失败';}}
+
+function render(d){
+const list=$('list'),jobs=d.jobs,ids=new Set(jobs.map(j=>j.id));
+for(const el of [...list.children])if(el.dataset.id&&!ids.has(el.dataset.id))el.remove();
+for(const j of jobs){
+ let el=list.querySelector(`.job[data-id="${j.id}"]`);if(!el){el=mkJob(j);list.prepend(el);}
+ const _=el._,st=j.status;
+ _.chip.textContent=ZH[st]||st;_.chip.className='chip '+st;
+ _.tt.textContent=(st==='downloading'&&j.cur)?j.cur:j.title;
+ _.ln.textContent=j.line?(j.line+(j.attempt>0&&st!=='error'?` · 排障第${j.attempt+1}次`:'')):'';
+ _.sub.textContent='';const add=t=>{if(!t)return;const s=document.createElement('span');s.textContent=t;_.sub.append(s);};
+ add(j.pos);add(j.pct!=null?j.pct+'%':'');
+ if(j.total)add(fmtSize(j.total));else if(j.size&&st==='downloading')add(fmtSize(j.size));
+ if(st==='downloading'){add(fmtSpeed(j.speed));if(j.eta!=null)add('剩 '+fmtEta(j.eta));}
+ if(st==='done'&&j.files&&j.files.length>1)add(j.files.length+' 个文件');
+ const act=['queued','starting','downloading','merging'].includes(st);
+ _.fl.classList.toggle('indet',st==='merging'||st==='starting');
+ _.fl.style.width=st==='done'?'100%':(Math.max(j.pct||0,act?3:0))+'%';
+ _.meta.replaceChildren();
+ if(act)_.meta.append(btn('取消',()=>post('/api/cancel',{id:j.id})));
+ if(st==='done')_.meta.append(btn('打开位置',()=>post('/api/reveal',{id:j.id})));
+ if(['error','cancelled','interrupted'].includes(st))_.meta.append(btn('重试',()=>post('/api/retry',{id:j.id})));
+ if(st==='error'){const lb=btn(el._logOpen?'收起日志':'查看日志',()=>toggleLog(j,el));lb.className='icbtn';_.meta.append(lb);}
+ else el._logOpen=false;
+ _.meta.append(btn('移除',()=>post('/api/remove',{id:j.id})));
+ _.er.style.display=j.err?'block':'none';_.er.textContent=j.err||'';
+ _.lg.style.display=(st==='error'&&el._logOpen)?'block':'none';}
+if(!jobs.length&&!list.querySelector('.empty')){
+ const e=document.createElement('div');e.className='empty';
+ const b=document.createElement('div');b.className='big';b.textContent='↓';
+ const t=document.createElement('div');t.textContent='上面贴一条链接，剩下的交给它';
+ e.append(b,t);list.append(e);}else if(jobs.length){const e=list.querySelector('.empty');if(e)e.remove();}
+$('stActive').replaceChildren();
+if(d.n_active){const s=document.createElement('span');s.className='live';
+  s.textContent=`● 进行中 ${d.n_active}`;$('stActive').append(s);}
+$('stSpeed').textContent=d.tot_speed?`当前合计 ${fmtSpeed(d.tot_speed)}`:'';}
+
+async function poll(){try{const r=await fetch('/api/state',{headers:{'X-Luodai-Token':TOKEN}});const d=await r.json();
+render(d);SET=d.settings;
+if(d.yt_dlp!=null)$('yVer').textContent='yt-dlp '+d.yt_dlp;
+if(d.cookie_cmd)COOKIE_CMD=d.cookie_cmd;
+if(!$('sOut').matches(':focus'))$('sOut').value=SET.outdir;
+if(!$('sProxy').matches(':focus'))$('sProxy').value=SET.proxy||'';
+$('sPar').value=String(SET.parallel||2);$('sConns').value=String(SET.conns||8);
+$('sSubs').checked=!!SET.subs;
+for(const b of $('qseg').children)b.classList.toggle('on',b.dataset.q===SET.quality);
+for(const b of $('pseg').children)b.classList.toggle('on',b.dataset.p===(SET.proxy_mode||'auto'));
+}catch(e){}}
+$('qseg').onclick=async e=>{if(e.target.dataset.q)await post('/api/settings',{quality:e.target.dataset.q});};
+$('pseg').onclick=async e=>{if(e.target.dataset.p)await post('/api/settings',{proxy_mode:e.target.dataset.p});};
+$('sSave').onclick=async()=>{await post('/api/settings',{outdir:$('sOut').value.trim(),
+proxy:$('sProxy').value.trim(),parallel:+$('sPar').value,conns:+$('sConns').value,
+subs:$('sSubs').checked});toast('已保存');};
+$('sSubs').onchange=async()=>post('/api/settings',{subs:$('sSubs').checked});
+$('pickBtn').onclick=async()=>{const r=await fetch('/api/pickdir',{method:'POST',headers:{'X-Luodai-Token':TOKEN}});
+const d=await r.json();if(d.path)toast('目录已切换：'+d.path);poll();};
+$('setBtn').onclick=()=>$('setPanel').classList.toggle('on');
+$('stClear').onclick=async()=>{await post('/api/clear');};
+async function ytUpdate(){const b=$('ytUpBtn'),m=$('ytUpMsg');b.disabled=true;
+m.textContent='更新中…（走代理可能要几分钟）';
+try{const r=await fetch('/api/ytupdate',{method:'POST',headers:{'X-Luodai-Token':TOKEN}});
+const d=await r.json();const t=d.ok?d.msg:(d.error||'更新失败');m.textContent=t;toast(t);}
+catch(e){m.textContent='';toast('更新请求失败');}
+b.disabled=false;poll();}
+$('ytUpBtn').onclick=ytUpdate;
+let COOKIE_CMD='yt-dlp --cookies-from-browser chrome --cookies cookies.txt --skip-download https://www.youtube.com/watch?v=aqz-KE-bpKQ';
+$('expCookies').onclick=async()=>{
+const c=COOKIE_CMD;
+try{await navigator.clipboard.writeText(c);toast('命令已复制，去终端执行一次即可');}
+catch(_){prompt('复制这条命令到终端执行：',c);}};
+poll();setInterval(poll,1000);
+</script>
+</body>
+</html>

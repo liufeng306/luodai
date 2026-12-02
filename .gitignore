@@ -1,0 +1,23 @@
+# 运行态与敏感文件（严禁提交到 Git）
+.token
+cookies.txt
+jobs.json
+jobs.testbak.json
+settings.json
+
+# 本地虚拟环境与缓存
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+AppIcon.iconset/
+dist/
+*.log
+
+# 个人历史协作记录（非通用代码）
+CHAT-LOG.md
+REPLY-QUILL.md
+IMPROVE.md
+chat_relay.py
